@@ -23,6 +23,8 @@
         
         :root {
             --vh: 1vh;
+            --primary-pink: #ff1493;
+            --light-pink: #ffd6e7;
         }
         
         body {
@@ -135,6 +137,79 @@
             transform: translateZ(0);
             -webkit-touch-callout: none;
             max-width: 85vw;
+        }
+        
+        /* ====== 音乐控制样式 ====== */
+        .music-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 15px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 20, 147, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        #musicToggle {
+            background: var(--primary-pink);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #musicToggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 20, 147, 0.4);
+        }
+        
+        #musicToggle.playing {
+            background: #4CAF50;
+        }
+        
+        #volumeSlider {
+            width: 80px;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #ddd;
+            border-radius: 3px;
+            outline: none;
+            transition: width 0.3s;
+        }
+        
+        #volumeSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-pink);
+            cursor: pointer;
+        }
+        
+        .music-label {
+            font-size: 12px;
+            color: #666;
+            margin-right: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .music-controls:hover .music-label {
+            opacity: 1;
         }
         
         /* ====== 实用组件 ====== */
@@ -286,12 +361,45 @@
                 padding: 14px 40px;
                 font-size: 16px;
             }
+            
+            .music-controls {
+                bottom: 15px;
+                right: 15px;
+                padding: 8px 12px;
+            }
+            
+            #musicToggle {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            #volumeSlider {
+                width: 60px;
+            }
         }
         
         @media (max-height: 600px) {
             .welcome-content {
                 -webkit-transform: scale(0.9);
                 transform: scale(0.9);
+            }
+            
+            .music-controls {
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+        
+        @media (max-width: 350px) {
+            .music-controls {
+                flex-direction: column;
+                gap: 8px;
+                padding: 8px 10px;
+            }
+            
+            .music-label {
+                display: none;
             }
         }
     </style>
@@ -313,87 +421,155 @@
     <!-- 祝福气泡 -->
     <div class="bubble-page" id="bubblePage"></div>
     
+    <!-- 音乐控制面板 -->
+    <div class="music-controls">
+        <span class="music-label">音乐</span>
+        <button id="musicToggle" title="点击播放/暂停音乐">▶️</button>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.3" title="调节音量">
+    </div>
+    
     <script>
+        // ====== 背景音乐配置 ======
+        // 你的GitHub音乐链接
+        const musicConfig = {
+            url: "https://raw.githubusercontent.com/mrrrr12138/mrrrr12138.github.io/main/music.mp3",
+            volume: 0.3,
+            autoPlay: false  // 微信中建议关闭自动播放
+        };
+        
+        // 创建音频播放器
+        const audioPlayer = new Audio();
+        audioPlayer.src = musicConfig.url;
+        audioPlayer.volume = musicConfig.volume;
+        audioPlayer.loop = true;
+        audioPlayer.preload = "auto";
+        
         // ====== 全局配置与初始化 ======
         const elements = {
             welcomePage: document.getElementById('welcomePage'),
             enterBtn: document.getElementById('enterBtn'),
             bubblePage: document.getElementById('bubblePage'),
             loading: document.getElementById('loading'),
-            errorMsg: document.getElementById('errorMsg')
+            errorMsg: document.getElementById('errorMsg'),
+            musicToggle: document.getElementById('musicToggle'),
+            volumeSlider: document.getElementById('volumeSlider')
         };
         
         // 状态与配置
         let currentPage = 'welcome';
         let bubbleTimeouts = [];
+        let isMusicLoaded = false;
         
         // 邢佳艾专属生日祝福短句
         const blessList = [
-    // 原有15句祝福（完整保留）
-    "邢佳艾，新的一岁开心快乐！愿你人生除了自由，还有无怨无悔的所有时光。",
-    "邢佳艾，生日快乐！在这特殊的日子里，祝你鲜活闪亮，永远光芒万丈。",
-    "邢佳艾，生日快乐！愿你卡里有钱，心里有爱，眼里有光！",
-    "邢佳艾，祝你明媚，祝你熠熠生辉。",
-    "邢佳艾，希望你可以一直做自己，少一些烦恼！",
-    "邢佳艾，愿你一直在自己热爱的生活里奔跑！",
-    "邢佳艾，不止生日快乐，往后每一天都要快乐！",
-    "邢佳艾，有你这个朋友很幸运，友情不需要很多东西去验证。",
-    "邢佳艾，未来的路还很长，愿你成为勇敢的人，一直走在开满鲜花的路上。",
-    "邢佳艾，生日快乐！愿你的世界永远充满阳光和欢笑。",
-    "邢佳艾，祝你新的一岁，所有的期待都能如愿以偿。",
-    "邢佳艾，愿你的生活像彩虹一样绚丽多彩。",
-    "邢佳艾，愿你成为自己的太阳，无需凭借谁的光。",
-    "邢佳艾，祝你生日快乐，前程似锦，万事顺遂。",
-    "邢佳艾，愿你眼中有星辰，心中有山海，一路繁花相伴。",
+            // 原有15句祝福（完整保留）
+            "邢佳艾，新的一岁开心快乐！愿你人生除了自由，还有无怨无悔的所有时光。",
+            "邢佳艾，生日快乐！在这特殊的日子里，祝你鲜活闪亮，永远光芒万丈。",
+            "邢佳艾，生日快乐！愿你卡里有钱，心里有爱，眼里有光！",
+            "邢佳艾，祝你明媚，祝你熠熠生辉。",
+            "邢佳艾，希望你可以一直做自己，少一些烦恼！",
+            "邢佳艾，愿你一直在自己热爱的生活里奔跑！",
+            "邢佳艾，不止生日快乐，往后每一天都要快乐！",
+            "邢佳艾，有你这个朋友很幸运，友情不需要很多东西去验证。",
+            "邢佳艾，未来的路还很长，愿你成为勇敢的人，一直走在开满鲜花的路上。",
+            "邢佳艾，生日快乐！愿你的世界永远充满阳光和欢笑。",
+            "邢佳艾，祝你新的一岁，所有的期待都能如愿以偿。",
+            "邢佳艾，愿你的生活像彩虹一样绚丽多彩。",
+            "邢佳艾，愿你成为自己的太阳，无需凭借谁的光。",
+            "邢佳艾，祝你生日快乐，前程似锦，万事顺遂。",
+            "邢佳艾，愿你眼中有星辰，心中有山海，一路繁花相伴。",
 
-    // 新增40句生活关怀祝福（涵盖吃饭、作息、情绪、健康、日常顺遂等，不局限饮食）
-    "邢佳艾，新的一岁，好好吃饭，按时睡觉，把平凡日子过成热气腾腾的模样。",
-    "邢佳艾，愿你少熬夜，别太累，凡事别钻牛角尖，怎么舒服怎么活。",
-    "邢佳艾，天冷记得添衣，天热记得防暑，好好照顾自己的小身体。",
-    "邢佳艾，愿你三餐有滋味，睡眠不打烊，心里永远有温暖的光。",
-    "邢佳艾，再忙也要歇一歇，别让疲惫占据你的日常，温柔对待自己。",
-    "邢佳艾，愿你多喝水，少生气，烦心事都绕着走，好心情常伴左右。",
-    "邢佳艾，新的一岁，愿你吃好每一顿饭，睡好每一个觉，爱对每一个人。",
-    "邢佳艾，累了就停下来歇歇，难过了就哭一场，不用一直假装坚强。",
-    "邢佳艾，愿你出门有微风，回家有灯光，平淡日子里全是小美好。",
-    "邢佳艾，记得好好吃饭，不是敷衍果腹，而是认真对待生活的温柔。",
-    "邢佳艾，新的一岁，愿你不慌不忙，不卑不亢，好好生活，慢慢发光。",
-    "邢佳艾，别给自己太大压力，尽力就好，你的开心比什么都重要。",
-    "邢佳艾，愿你四季平安，冷暖有知，换季记得添衣，照顾好自己。",
-    "邢佳艾，再忙也别忘了吃早餐，胃暖了，一整天的心情都会变好。",
-    "邢佳艾，愿你烦心事少一点，开心事多一点，每天都有小惊喜。",
-    "邢佳艾，少看手机多休息，眼睛累了就望望远方，别熬坏了自己。",
-    "邢佳艾，新的一岁，愿你有衣暖身，有人暖心，生活简单又安稳。",
-    "邢佳艾，好好吃饭，好好生活，好好爱自己，这是最踏实的幸福。",
-    "邢佳艾，遇到不开心的事就放下，别纠结，日子要向前看才会甜。",
-    "邢佳艾，愿你每天都有好胃口，好睡眠，好心情，万事皆顺意。",
-    "邢佳艾，走路慢一点，做事稳一点，对自己温柔一点，一切都刚刚好。",
-    "邢佳艾，天冷喝杯热饮，天热吃根雪糕，顺着心意生活，自在就好。",
-    "邢佳艾，新的一岁，愿你远离所有不开心，平安健康，岁岁无忧。",
-    "邢佳艾，别硬扛所有事，累了就依靠身边的人，你值得被好好呵护。",
-    "邢佳艾，愿你三餐四季，温柔有趣，不辜负美食，也不辜负自己。",
-    "邢佳艾，早点睡觉，别熬夜刷手机，好好休息，才有精力奔赴美好。",
-    "邢佳艾，新的一岁，愿你平凡日子里，藏着数不尽的温柔和欢喜。",
-    "邢佳艾，照顾好自己的情绪，别让坏心情，消耗你宝贵的时光。",
-    "邢佳艾，愿你出门遇贵人，遇事皆顺意，简单的日子也能闪闪发光。",
-    "邢佳艾，偶尔偷个懒也没关系，不用一直做那个坚强的大人。",
-    "邢佳艾，新的一岁，好好吃饭，好好睡觉，所有美好都如约而至。",
-    "邢佳艾，愿你身体健健康康，心情开开心心，万事顺顺利利。",
-    "邢佳艾，累了就回家歇歇，家永远是你最温暖的避风港。",
-    "邢佳艾，愿你吃遍人间美味，也尝遍人间温柔，生活有滋有味。",
-    "邢佳艾，新的一岁，别胡思乱想，别内耗自己，怎么开心怎么来。",
-    "邢佳艾，记得多笑一笑，笑容会赶走所有的不开心和坏运气。",
-    "邢佳艾，愿你春夏秋冬，平安无恙，朝朝暮暮，喜乐安康。",
-    "邢佳艾，好好对待自己，不辜负时光，不辜负那个努力的自己。",
-    "邢佳艾，新的一岁，愿你身边有陪伴，心中有热爱，生活有盼头。",
-    "邢佳艾，风里雨里，都有自己的伞，好好照顾自己，一切皆安。"
-];
+            // 新增40句生活关怀祝福
+            "邢佳艾，新的一岁，好好吃饭，按时睡觉，把平凡日子过成热气腾腾的模样。",
+            "邢佳艾，愿你少熬夜，别太累，凡事别钻牛角尖，怎么舒服怎么活。",
+            "邢佳艾，天冷记得添衣，天热记得防暑，好好照顾自己的小身体。",
+            "邢佳艾，愿你三餐有滋味，睡眠不打烊，心里永远有温暖的光。",
+            "邢佳艾，再忙也要歇一歇，别让疲惫占据你的日常，温柔对待自己。",
+            "邢佳艾，愿你多喝水，少生气，烦心事都绕着走，好心情常伴左右。",
+            "邢佳艾，新的一岁，愿你吃好每一顿饭，睡好每一个觉，爱对每一个人。",
+            "邢佳艾，累了就停下来歇歇，难过了就哭一场，不用一直假装坚强。",
+            "邢佳艾，愿你出门有微风，回家有灯光，平淡日子里全是小美好。",
+            "邢佳艾，记得好好吃饭，不是敷衍果腹，而是认真对待生活的温柔。",
+            "邢佳艾，新的一岁，愿你不慌不忙，不卑不亢，好好生活，慢慢发光。",
+            "邢佳艾，别给自己太大压力，尽力就好，你的开心比什么都重要。",
+            "邢佳艾，愿你四季平安，冷暖有知，换季记得添衣，照顾好自己。",
+            "邢佳艾，再忙也别忘了吃早餐，胃暖了，一整天的心情都会变好。",
+            "邢佳艾，愿你烦心事少一点，开心事多一点，每天都有小惊喜。",
+            "邢佳艾，少看手机多休息，眼睛累了就望望远方，别熬坏了自己。",
+            "邢佳艾，新的一岁，愿你有衣暖身，有人暖心，生活简单又安稳。",
+            "邢佳艾，好好吃饭，好好生活，好好爱自己，这是最踏实的幸福。",
+            "邢佳艾，遇到不开心的事就放下，别纠结，日子要向前看才会甜。",
+            "邢佳艾，愿你每天都有好胃口，好睡眠，好心情，万事皆顺意。",
+            "邢佳艾，走路慢一点，做事稳一点，对自己温柔一点，一切都刚刚好。",
+            "邢佳艾，天冷喝杯热饮，天热吃根雪糕，顺着心意生活，自在就好。",
+            "邢佳艾，新的一岁，愿你远离所有不开心，平安健康，岁岁无忧。",
+            "邢佳艾，别硬扛所有事，累了就依靠身边的人，你值得被好好呵护。",
+            "邢佳艾，愿你三餐四季，温柔有趣，不辜负美食，也不辜负自己。",
+            "邢佳艾，早点睡觉，别熬夜刷手机，好好休息，才有精力奔赴美好。",
+            "邢佳艾，新的一岁，愿你平凡日子里，藏着数不尽的温柔和欢喜。",
+            "邢佳艾，照顾好自己的情绪，别让坏心情，消耗你宝贵的时光。",
+            "邢佳艾，愿你出门遇贵人，遇事皆顺意，简单的日子也能闪闪发光。",
+            "邢佳艾，偶尔偷个懒也没关系，不用一直做那个坚强的大人。",
+            "邢佳艾，新的一岁，好好吃饭，好好睡觉，所有美好都如约而至。",
+            "邢佳艾，愿你身体健健康康，心情开开心心，万事顺顺利利。",
+            "邢佳艾，累了就回家歇歇，家永远是你最温暖的避风港。",
+            "邢佳艾，愿你吃遍人间美味，也尝遍人间温柔，生活有滋有味。",
+            "邢佳艾，新的一岁，别胡思乱想，别内耗自己，怎么开心怎么来。",
+            "邢佳艾，记得多笑一笑，笑容会赶走所有的不开心和坏运气。",
+            "邢佳艾，愿你春夏秋冬，平安无恙，朝朝暮暮，喜乐安康。",
+            "邢佳艾，好好对待自己，不辜负时光，不辜负那个努力的自己。",
+            "邢佳艾，新的一岁，愿你身边有陪伴，心中有热爱，生活有盼头。",
+            "邢佳艾，风里雨里，都有自己的伞，好好照顾自己，一切皆安。"
+        ];
+        
+        // ====== 音乐相关函数 ======
+        function updateMusicButton(isPlaying) {
+            if (elements.musicToggle) {
+                elements.musicToggle.innerHTML = isPlaying ? '⏸️' : '▶️';
+                elements.musicToggle.classList.toggle('playing', isPlaying);
+                elements.musicToggle.title = isPlaying ? '点击暂停音乐' : '点击播放音乐';
+            }
+        }
+        
+        function toggleMusic() {
+            if (!isMusicLoaded) {
+                // 首次加载音乐
+                audioPlayer.load();
+                isMusicLoaded = true;
+            }
+            
+            if (audioPlayer.paused) {
+                audioPlayer.play().then(() => {
+                    updateMusicButton(true);
+                }).catch(error => {
+                    console.log('音乐播放失败:', error);
+                    showError('音乐播放失败，请点击按钮重试');
+                    updateMusicButton(false);
+                });
+            } else {
+                audioPlayer.pause();
+                updateMusicButton(false);
+            }
+        }
         
         // ====== 全局错误处理 ======
         window.addEventListener('error', function(event) {
             console.error('全局捕获错误:', event.error);
             showError('页面运行出错，请刷新重试。错误: ' + (event.message || '未知错误'));
             return true;
+        });
+        
+        audioPlayer.addEventListener('error', function(e) {
+            console.error('音乐加载错误:', e);
+            showError('背景音乐加载失败，请检查网络或音乐文件');
+            elements.musicToggle.disabled = true;
+            elements.musicToggle.innerHTML = '❌';
+            elements.musicToggle.title = '音乐加载失败';
+        });
+        
+        audioPlayer.addEventListener('canplaythrough', function() {
+            console.log('音乐加载完成，可以播放');
+            elements.musicToggle.disabled = false;
         });
         
         function showError(msg) {
@@ -408,7 +584,6 @@
         
         // ====== iOS/Apple设备适配 ======
         function fixIOSViewport() {
-            // 修复iOS 100vh问题
             let vh = window.innerHeight * 0.01;
             document.documentElement.style.setProperty('--vh', `${vh}px`);
         }
@@ -426,6 +601,11 @@
             window.addEventListener('orientationchange', function() {
                 setTimeout(fixIOSViewport, 100);
             });
+            
+            // 预加载音乐
+            setTimeout(() => {
+                audioPlayer.load();
+            }, 1000);
         });
         
         function initEventListeners() {
@@ -445,6 +625,33 @@
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' && currentPage === 'welcome') {
                     transitionToBubblePage();
+                }
+            });
+            
+            // 音乐控制
+            if (elements.musicToggle) {
+                elements.musicToggle.addEventListener('click', toggleMusic);
+            }
+            
+            if (elements.volumeSlider) {
+                elements.volumeSlider.addEventListener('input', function(e) {
+                    audioPlayer.volume = parseFloat(e.target.value);
+                });
+                
+                // 音量滑动条触摸支持
+                elements.volumeSlider.addEventListener('touchstart', function(e) {
+                    e.stopPropagation();
+                }, {passive: true});
+            }
+            
+            // 进入页面后自动尝试播放音乐（用户交互后）
+            elements.enterBtn.addEventListener('click', function() {
+                if (musicConfig.autoPlay && audioPlayer.paused && isMusicLoaded) {
+                    setTimeout(() => {
+                        audioPlayer.play().then(() => {
+                            updateMusicButton(true);
+                        }).catch(console.log);
+                    }, 300);
                 }
             });
         }
@@ -518,6 +725,16 @@
         // ====== 资源清理 ======
         window.addEventListener('beforeunload', () => {
             bubbleTimeouts.forEach(timeout => clearTimeout(timeout));
+            audioPlayer.pause();
+            audioPlayer.src = '';
+        });
+        
+        // 页面不可见时暂停音乐
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && !audioPlayer.paused) {
+                audioPlayer.pause();
+                updateMusicButton(false);
+            }
         });
     </script>
 </body>
