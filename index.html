@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- iOS/Apple设备关键优化标签 -->
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no, email=no">
+    
+    <title>邢佳艾 生日快乐</title>
+    <style>
+        /* ====== 全局重置与优化 ====== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        :root {
+            --vh: 1vh;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", STHeiti, "Microsoft YaHei", sans-serif;
+            background: #fef5f9;
+            overflow-x: hidden;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            min-height: calc(var(--vh, 1vh) * 100);
+        }
+        
+        /* ====== 欢迎页面 ====== */
+        .welcome-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            height: calc(var(--vh, 1vh) * 100);
+            background: linear-gradient(135deg, #ffb6c1, #ff69b4, #ff1493);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            -webkit-animation: fadeIn 0.8s ease;
+            animation: fadeIn 0.8s ease;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .welcome-content {
+            max-width: 500px;
+            -webkit-animation: welcomeAppear 1s ease-out;
+            animation: welcomeAppear 1s ease-out;
+        }
+        
+        .welcome-title {
+            color: white;
+            font-size: clamp(32px, 6vw, 48px);
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .welcome-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: clamp(18px, 3.5vw, 24px);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        
+        .enter-btn {
+            background: white;
+            color: #ff1493;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            -webkit-animation: pulse 2s infinite;
+            animation: pulse 2s infinite;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .enter-btn:hover, .enter-btn:active {
+            -webkit-transform: translateY(-5px) scale(1.05);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* ====== 气泡页面 ====== */
+        .bubble-page {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            height: calc(var(--vh, 1vh) * 100);
+            padding: min(5vw, 25px);
+            overflow: hidden;
+            background: linear-gradient(135deg, #fef5f9, #ffeaf2, #ffd9e8);
+            position: relative;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+        }
+        
+        .bubble {
+            position: absolute;
+            padding: clamp(12px, 2vw, 16px) clamp(16px, 3vw, 24px) clamp(12px, 2vw, 16px) clamp(40px, 6vw, 50px);
+            border-radius: 22px 22px 22px 8px;
+            background: linear-gradient(135deg, #ffd1dc, #ffc0cb, #ffb6c1);
+            color: #d63384;
+            font-size: clamp(14px, 3vw, 16px);
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.3);
+            z-index: 900;
+            margin: 10px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-15h2v2h-2v-2zm0 4h2v6h-2v-6z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-size: 28px;
+            background-position: 12px center;
+            line-height: 1.5;
+            font-weight: 500;
+            opacity: 0;
+            transform-origin: center;
+            -webkit-animation: bubbleFloat 20s infinite ease-in-out;
+            animation: bubbleFloat 20s infinite ease-in-out;
+            -webkit-transform: translateZ(0);
+            transform: translateZ(0);
+            -webkit-touch-callout: none;
+            max-width: 85vw;
+        }
+        
+        /* ====== 粒子页面 ====== */
+        .particle-page {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            height: calc(var(--vh, 1vh) * 100);
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #000000;
+            z-index: 800;
+        }
+        
+        #particleCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            -webkit-touch-callout: none;
+        }
+        
+        /* ====== 实用组件 ====== */
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            display: none;
+            text-align: center;
+        }
+        
+        #errorMsg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            background: #ff4444;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 80%;
+            text-align: center;
+            display: none;
+            word-break: break-word;
+        }
+        
+        /* ====== 动画定义 ====== */
+        @-webkit-keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @-webkit-keyframes welcomeAppear {
+            from { 
+                opacity: 0;
+                -webkit-transform: translateY(40px) scale(0.95);
+                transform: translateY(40px) scale(0.95);
+            }
+            to { 
+                opacity: 1;
+                -webkit-transform: translateY(0) scale(1);
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes welcomeAppear {
+            from { 
+                opacity: 0;
+                -webkit-transform: translateY(40px) scale(0.95);
+                transform: translateY(40px) scale(0.95);
+            }
+            to { 
+                opacity: 1;
+                -webkit-transform: translateY(0) scale(1);
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        @-webkit-keyframes pulse {
+            0%, 100% { 
+                -webkit-transform: scale(1);
+                transform: scale(1); 
+            }
+            50% { 
+                -webkit-transform: scale(1.05);
+                transform: scale(1.05); 
+            }
+        }
+        @keyframes pulse {
+            0%, 100% { 
+                -webkit-transform: scale(1);
+                transform: scale(1); 
+            }
+            50% { 
+                -webkit-transform: scale(1.05);
+                transform: scale(1.05); 
+            }
+        }
+        
+        @-webkit-keyframes bubbleFloat {
+            0%, 100% { 
+                -webkit-transform: translateY(0) rotate(var(--rotate));
+                transform: translateY(0) rotate(var(--rotate));
+            }
+            50% { 
+                -webkit-transform: translateY(-10px) rotate(var(--rotate));
+                transform: translateY(-10px) rotate(var(--rotate));
+            }
+        }
+        @keyframes bubbleFloat {
+            0%, 100% { 
+                -webkit-transform: translateY(0) rotate(var(--rotate));
+                transform: translateY(0) rotate(var(--rotate));
+            }
+            50% { 
+                -webkit-transform: translateY(-10px) rotate(var(--rotate));
+                transform: translateY(-10px) rotate(var(--rotate));
+            }
+        }
+        
+        @-webkit-keyframes bubbleAppear {
+            from { 
+                opacity: 0;
+                -webkit-transform: scale(0.5) rotate(var(--rotate));
+                transform: scale(0.5) rotate(var(--rotate));
+            }
+            to { 
+                opacity: 1;
+                -webkit-transform: scale(1) rotate(var(--rotate));
+                transform: scale(1) rotate(var(--rotate));
+            }
+        }
+        @keyframes bubbleAppear {
+            from { 
+                opacity: 0;
+                -webkit-transform: scale(0.5) rotate(var(--rotate));
+                transform: scale(0.5) rotate(var(--rotate));
+            }
+            to { 
+                opacity: 1;
+                -webkit-transform: scale(1) rotate(var(--rotate));
+                transform: scale(1) rotate(var(--rotate));
+            }
+        }
+        
+        /* ====== 响应式调整 ====== */
+        @media (max-width: 480px) {
+            .welcome-title {
+                font-size: 28px;
+            }
+            
+            .welcome-subtitle {
+                font-size: 16px;
+            }
+            
+            .enter-btn {
+                padding: 14px 40px;
+                font-size: 16px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .welcome-content {
+                -webkit-transform: scale(0.9);
+                transform: scale(0.9);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载与错误提示 -->
+    <div id="loading">页面加载中...</div>
+    <div id="errorMsg"></div>
+    
+    <!-- 欢迎页面 -->
+    <div class="welcome-page" id="welcomePage">
+        <div class="welcome-content">
+            <h1 class="welcome-title">🎂 邢佳艾 🎂</h1>
+            <p class="welcome-subtitle">一份特别的生日祝福<br>点击进入，开启惊喜</p>
+            <button class="enter-btn" id="enterBtn">✨ 开启祝福 ✨</button>
+        </div>
+    </div>
+    
+    <!-- 祝福气泡 -->
+    <div class="bubble-page" id="bubblePage"></div>
+    
+    <!-- 粒子特效 -->
+    <div class="particle-page" id="particlePage">
+        <canvas id="particleCanvas"></canvas>
+    </div>
+    
+    <script>
+        // ====== 全局配置与初始化 ======
+        const elements = {
+            welcomePage: document.getElementById('welcomePage'),
+            enterBtn: document.getElementById('enterBtn'),
+            bubblePage: document.getElementById('bubblePage'),
+            particlePage: document.getElementById('particlePage'),
+            particleCanvas: document.getElementById('particleCanvas'),
+            loading: document.getElementById('loading'),
+            errorMsg: document.getElementById('errorMsg')
+        };
+        
+        // 状态与配置
+        let currentPage = 'welcome';
+        let bubbleTimeouts = [];
+        let particleSystem = null;
+        
+        // 邢佳艾专属生日祝福短句
+        const blessList = [
+            "邢佳艾，新的一岁开心快乐！愿你人生除了自由，还有无怨无悔的所有时光。",
+            "邢佳艾，生日快乐！在这特殊的日子里，祝你鲜活闪亮，永远光芒万丈。",
+            "邢佳艾，生日快乐！愿你卡里有钱，心里有爱，眼里有光！",
+            "邢佳艾，祝你明媚，祝你熠熠生辉。",
+            "邢佳艾，希望你可以一直做自己，少一些烦恼！",
+            "邢佳艾，愿你一直在自己热爱的生活里奔跑！",
+            "邢佳艾，不止生日快乐，往后每一天都要快乐！",
+            "邢佳艾，有你这个朋友很幸运，友情不需要很多东西去验证。",
+            "邢佳艾，未来的路还很长，愿你成为勇敢的人，一直走在开满鲜花的路上。",
+            "邢佳艾，生日快乐！愿你的世界永远充满阳光和欢笑。",
+            "邢佳艾，祝你新的一岁，所有的期待都能如愿以偿。",
+            "邢佳艾，愿你的生活像彩虹一样绚丽多彩。",
+            "邢佳艾，愿你成为自己的太阳，无需凭借谁的光。",
+            "邢佳艾，祝你生日快乐，前程似锦，万事顺遂。",
+            "邢佳艾，愿你眼中有星辰，心中有山海，一路繁花相伴。"
+        ];
+        
+        // ====== 全局错误处理 ======
+        window.addEventListener('error', function(event) {
+            console.error('全局捕获错误:', event.error);
+            showError('页面运行出错，请刷新重试。错误: ' + (event.message || '未知错误'));
+            return true;
+        });
+        
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('未处理的Promise错误:', event.reason);
+            showError('异步操作出错: ' + (event.reason?.message || event.reason || '未知'));
+        });
+        
+        function showError(msg) {
+            if (elements.errorMsg) {
+                elements.errorMsg.textContent = msg;
+                elements.errorMsg.style.display = 'block';
+                setTimeout(() => {
+                    elements.errorMsg.style.display = 'none';
+                }, 5000);
+            }
+        }
+        
+        // ====== iOS/Apple设备适配 ======
+        function fixIOSViewport() {
+            // 修复iOS 100vh问题
+            let vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+            
+            // 检测设备
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+            
+            if (isIOS) {
+                console.log('运行环境: iOS' + (isWeChat ? ' + 微信' : ''));
+                // 为iOS添加特定类名以便CSS调整
+                document.body.classList.add('ios-device');
+                if (isWeChat) document.body.classList.add('wechat-browser');
+            }
+        }
+        
+        // ====== 页面初始化 ======
+        document.addEventListener('DOMContentLoaded', function() {
+            fixIOSViewport();
+            elements.loading.style.display = 'none';
+            
+            // 初始化事件监听
+            initEventListeners();
+            
+            // 监听窗口变化
+            window.addEventListener('resize', fixIOSViewport);
+            window.addEventListener('orientationchange', function() {
+                setTimeout(fixIOSViewport, 100);
+            });
+            
+            // 温和的iOS橡皮筋效果控制
+            let startY;
+            document.addEventListener('touchstart', function(e) {
+                startY = e.touches[0].clientY;
+            }, {passive: true});
+            
+            document.addEventListener('touchmove', function(e) {
+                if (currentPage === 'particle' && e.target.tagName === 'CANVAS') {
+                    // 允许粒子页面Canvas交互
+                    return;
+                }
+                
+                const currentY = e.touches[0].clientY;
+                // 如果向上滚动到顶还继续下拉，阻止默认行为（温和版）
+                if (window.scrollY <= 0 && currentY > startY) {
+                    e.preventDefault();
+                }
+            }, {passive: false});
+        });
+        
+        function initEventListeners() {
+            // 进入按钮
+            elements.enterBtn.addEventListener('click', transitionToBubblePage);
+            elements.enterBtn.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                this.classList.add('active');
+            }, {passive: false});
+            
+            elements.enterBtn.addEventListener('touchend', function() {
+                this.classList.remove('active');
+                transitionToBubblePage();
+            });
+            
+            // 回车键支持
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && currentPage === 'welcome') {
+                    transitionToBubblePage();
+                }
+            });
+        }
+        
+        // ====== 页面过渡 ======
+        function transitionToBubblePage() {
+            if (currentPage !== 'welcome') return;
+            
+            currentPage = 'bubble';
+            elements.welcomePage.style.opacity = '0';
+            elements.welcomePage.style.webkitTransform = 'scale(0.95)';
+            elements.welcomePage.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                elements.welcomePage.style.display = 'none';
+                elements.bubblePage.style.display = 'block';
+                createBubbles();
+                
+                // 12秒后自动进入粒子页面
+                setTimeout(transitionToParticlePage, 12000);
+            }, 500);
+        }
+        
+        function transitionToParticlePage() {
+            if (currentPage !== 'bubble') return;
+            
+            currentPage = 'particle';
+            elements.bubblePage.style.opacity = '0';
+            
+            // 清理气泡定时器
+            bubbleTimeouts.forEach(timeout => clearTimeout(timeout));
+            bubbleTimeouts = [];
+            
+            setTimeout(() => {
+                elements.bubblePage.style.display = 'none';
+                elements.particlePage.style.display = 'block';
+                initParticleSystem();
+            }, 800);
+        }
+        
+        // ====== 气泡生成 ======
+        function createBubbles() {
+            const pageWidth = elements.bubblePage.clientWidth;
+            const pageHeight = elements.bubblePage.clientHeight;
+            
+            // 随机排列祝福语
+            const shuffledBlessings = [...blessList].sort(() => Math.random() - 0.5);
+            
+            shuffledBlessings.forEach((bless, index) => {
+                const timeoutId = setTimeout(() => {
+                    try {
+                        const bubble = document.createElement('div');
+                        bubble.className = 'bubble';
+                        bubble.textContent = bless;
+                        
+                        // 随机位置
+                        const maxLeft = Math.max(pageWidth - 320, 50);
+                        const maxTop = Math.max(pageHeight - 150, 50);
+                        const left = Math.max(20, Math.random() * maxLeft);
+                        const top = Math.max(20, Math.random() * maxTop);
+                        const rotate = Math.random() * 12 - 6;
+                        
+                        bubble.style.setProperty('--rotate', `${rotate}deg`);
+                        bubble.style.left = `${left}px`;
+                        bubble.style.top = `${top}px`;
+                        bubble.style.opacity = '0';
+                        bubble.style.webkitTransform = `scale(0.5) rotate(${rotate}deg)`;
+                        bubble.style.transform = `scale(0.5) rotate(${rotate}deg)`;
+                        
+                        // 随机动画延迟
+                        bubble.style.webkitAnimationDelay = `${Math.random() * 5}s`;
+                        bubble.style.animationDelay = `${Math.random() * 5}s`;
+                        
+                        elements.bubblePage.appendChild(bubble);
+                        
+                        // 触发入场动画
+                        requestAnimationFrame(() => {
+                            bubble.style.webkitAnimation = 'bubbleAppear 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+                            bubble.style.animation = 'bubbleAppear 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+                            bubble.style.opacity = '1';
+                        });
+                    } catch (err) {
+                        console.error('创建气泡时出错:', err);
+                    }
+                }, index * 400);
+                
+                bubbleTimeouts.push(timeoutId);
+            });
+        }
+        
+        // ====== 粒子系统 ======
+        function initParticleSystem() {
+            if (!elements.particleCanvas) {
+                console.error('Canvas元素未找到');
+                return;
+            }
+            
+            const ctx = elements.particleCanvas.getContext('2d');
+            if (!ctx) {
+                console.error('无法获取Canvas上下文');
+                return;
+            }
+            
+            // 高清Canvas适配
+            function setupCanvas() {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = elements.particleCanvas.getBoundingClientRect();
+                
+                elements.particleCanvas.width = rect.width * dpr;
+                elements.particleCanvas.height = rect.height * dpr;
+                
+                ctx.scale(dpr, dpr);
+                elements.particleCanvas.style.width = `${rect.width}px`;
+                elements.particleCanvas.style.height = `${rect.height}px`;
+                
+                return { width: rect.width, height: rect.height };
+            }
+            
+            const { width, height } = setupCanvas();
+            
+            // 粒子类
+            class Particle {
+                constructor(x, y, id) {
+                    this.id = id;
+                    this.x = x;
+                    this.y = y;
+                    this.targetX = x;
+                    this.targetY = y;
+                    this.size = Math.random() * 2 + 1;
+                    this.speed = Math.random() * 0.5 + 0.2;
+                    this.color = this.getColor(id);
+                    this.angle = Math.random() * Math.PI * 2;
+                    this.waveAmplitude = Math.random() * 2;
+                    this.waveSpeed = Math.random() * 0.05 + 0.02;
+                }
+                
+                getColor(id) {
+                    const hue = (id * 0.618033988749895 * 360) % 360;
+                    return `hsl(${hue}, 100%, 65%)`;
+                }
+                
+                setTarget(x, y) {
+                    this.targetX = x;
+                    this.targetY = y;
+                }
+                
+                update() {
+                    this.angle += this.waveSpeed;
+                    const waveX = Math.sin(this.angle) * this.waveAmplitude;
+                    const waveY = Math.cos(this.angle * 0.7) * this.waveAmplitude;
+                    
+                    const dx = (this.targetX + waveX) - this.x;
+                    const dy = (this.targetY + waveY) - this.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance > 0.5) {
+                        this.x += dx * this.speed * 0.1;
+                        this.y += dy * this.speed * 0.1;
+                    }
+                    
+                    this.draw();
+                }
+                
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    
+                    const gradient = ctx.createRadialGradient(
+                        this.x, this.y, 0,
+                        this.x, this.y, this.size * 2
+                    );
+                    gradient.addColorStop(0, this.color);
+                    gradient.addColorStop(1, this.color.replace(')', ', 0)').replace('hsl', 'hsla'));
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                }
+            }
+            
+            // 生成点阵文字
+            function generateTextPoints() {
+                const points = [];
+                const centerX = width / 2;
+                const centerY = height / 2;
+                
+                // "邢佳艾" 简单点阵
+                const nameFontSize = Math.min(width / 7, 100);
+                for (let i = 0; i < 3; i++) {
+                    const offsetX = (i - 1) * nameFontSize * 1.5;
+                    for (let j = 0; j < 8; j++) {
+                        for (let k = 0; k < 8; k++) {
+                            if (Math.random() > 0.7) {
+                                points.push({
+                                    x: centerX + offsetX + k * (nameFontSize / 10),
+                                    y: centerY - 30 + j * (nameFontSize / 10)
+                                });
+                            }
+                        }
+                    }
+                }
+                
+                // "happybirthday" 简单点阵
+                const textFontSize = Math.min(width / 14, 40);
+                const text = "happybirthday";
+                for (let i = 0; i < text.length; i++) {
+                    const charX = centerX - (text.length * textFontSize / 4) + i * textFontSize * 0.8;
+                    for (let j = 0; j < 6; j++) {
+                        for (let k = 0; k < 4; k++) {
+                            if (Math.random() > 0.6) {
+                                points.push({
+                                    x: charX + k * (textFontSize / 5),
+                                    y: centerY + 40 + j * (textFontSize / 5)
+                                });
+                            }
+                        }
+                    }
+                }
+                
+                return points;
+            }
+            
+            // 创建粒子
+            const particles = [];
+            const textPoints = generateTextPoints();
+            const particleCount = Math.min(800, textPoints.length * 2);
+            
+            for (let i = 0; i < particleCount; i++) {
+                const point = textPoints[i % textPoints.length];
+                particles.push(new Particle(
+                    Math.random() * width,
+                    Math.random() * height,
+                    i
+                ));
+                
+                // 设置初始目标
+                if (point) {
+                    particles[i].setTarget(point.x, point.y);
+                }
+            }
+            
+            // 动画循环
+            let animationId = null;
+            function animate() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, width, height);
+                
+                particles.forEach(particle => {
+                    particle.update();
+                });
+                
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            // 鼠标/触摸交互
+            let mouseX = width / 2;
+            let mouseY = height / 2;
+            let isInteracting = false;
+            
+            elements.particleCanvas.addEventListener('mousemove', (e) => {
+                const rect = elements.particleCanvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+                isInteracting = true;
+                
+                setTimeout(() => {
+                    isInteracting = false;
+                    particles.forEach((particle, index) => {
+                        const point = textPoints[index % textPoints.length];
+                        if (point) particle.setTarget(point.x, point.y);
+                    });
+                }, 1500);
+            });
+            
+            elements.particleCanvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const rect = elements.particleCanvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                mouseX = touch.clientX - rect.left;
+                mouseY = touch.clientY - rect.top;
+                isInteracting = true;
+                
+                setTimeout(() => {
+                    isInteracting = false;
+                    particles.forEach((particle, index) => {
+                        const point = textPoints[index % textPoints.length];
+                        if (point) particle.setTarget(point.x, point.y);
+                    });
+                }, 1500);
+            }, { passive: false });
+            
+            // 交互时粒子避让
+            const originalAnimate = animate;
+            particleSystem = {
+                animate: function() {
+                    if (isInteracting) {
+                        particles.forEach(particle => {
+                            const dx = mouseX - particle.x;
+                            const dy = mouseY - particle.y;
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+                            
+                            if (distance < 100) {
+                                const force = 1 - (distance / 100);
+                                particle.setTarget(
+                                    particle.x - dx * force * 0.3,
+                                    particle.y - dy * force * 0.3
+                                );
+                            }
+                        });
+                    }
+                    originalAnimate();
+                },
+                destroy: function() {
+                    if (animationId) {
+                        cancelAnimationFrame(animationId);
+                    }
+                }
+            };
+            
+            // 开始动画
+            particleSystem.animate();
+            
+            // 窗口调整时重置
+            window.addEventListener('resize', () => {
+                setupCanvas();
+                particles.forEach((particle, index) => {
+                    const point = textPoints[index % textPoints.length];
+                    if (point) {
+                        // 重新计算目标位置
+                        const newWidth = elements.particleCanvas.width / (window.devicePixelRatio || 1);
+                        const newHeight = elements.particleCanvas.height / (window.devicePixelRatio || 1);
+                        const scaleX = newWidth / width;
+                        const scaleY = newHeight / height;
+                        
+                        particle.setTarget(point.x * scaleX, point.y * scaleY);
+                    }
+                });
+            });
+        }
+        
+        // ====== 资源清理 ======
+        window.addEventListener('beforeunload', () => {
+            if (particleSystem) {
+                particleSystem.destroy();
+            }
+            bubbleTimeouts.forEach(timeout => clearTimeout(timeout));
+        });
+        
+        // 页面可见性处理
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && particleSystem) {
+                particleSystem.destroy();
+                particleSystem = null;
+            } else if (!document.hidden && currentPage === 'particle' && !particleSystem) {
+                setTimeout(initParticleSystem, 100);
+            }
+        });
+    </script>
+</body>
+</html>
