@@ -137,26 +137,6 @@
             max-width: 85vw;
         }
         
-        /* ====== 粒子页面 ====== */
-        .particle-page {
-            display: none;
-            width: 100vw;
-            height: 100vh;
-            height: calc(var(--vh, 1vh) * 100);
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: #000000;
-            z-index: 800;
-        }
-        
-        #particleCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-            -webkit-touch-callout: none;
-        }
-        
         /* ====== 实用组件 ====== */
         #loading {
             position: fixed;
@@ -333,19 +313,12 @@
     <!-- 祝福气泡 -->
     <div class="bubble-page" id="bubblePage"></div>
     
-    <!-- 粒子特效 -->
-    <div class="particle-page" id="particlePage">
-        <canvas id="particleCanvas"></canvas>
-    </div>
-    
     <script>
         // ====== 全局配置与初始化 ======
         const elements = {
             welcomePage: document.getElementById('welcomePage'),
             enterBtn: document.getElementById('enterBtn'),
             bubblePage: document.getElementById('bubblePage'),
-            particlePage: document.getElementById('particlePage'),
-            particleCanvas: document.getElementById('particleCanvas'),
             loading: document.getElementById('loading'),
             errorMsg: document.getElementById('errorMsg')
         };
@@ -353,37 +326,74 @@
         // 状态与配置
         let currentPage = 'welcome';
         let bubbleTimeouts = [];
-        let particleSystem = null;
         
         // 邢佳艾专属生日祝福短句
         const blessList = [
-            "邢佳艾，新的一岁开心快乐！愿你人生除了自由，还有无怨无悔的所有时光。",
-            "邢佳艾，生日快乐！在这特殊的日子里，祝你鲜活闪亮，永远光芒万丈。",
-            "邢佳艾，生日快乐！愿你卡里有钱，心里有爱，眼里有光！",
-            "邢佳艾，祝你明媚，祝你熠熠生辉。",
-            "邢佳艾，希望你可以一直做自己，少一些烦恼！",
-            "邢佳艾，愿你一直在自己热爱的生活里奔跑！",
-            "邢佳艾，不止生日快乐，往后每一天都要快乐！",
-            "邢佳艾，有你这个朋友很幸运，友情不需要很多东西去验证。",
-            "邢佳艾，未来的路还很长，愿你成为勇敢的人，一直走在开满鲜花的路上。",
-            "邢佳艾，生日快乐！愿你的世界永远充满阳光和欢笑。",
-            "邢佳艾，祝你新的一岁，所有的期待都能如愿以偿。",
-            "邢佳艾，愿你的生活像彩虹一样绚丽多彩。",
-            "邢佳艾，愿你成为自己的太阳，无需凭借谁的光。",
-            "邢佳艾，祝你生日快乐，前程似锦，万事顺遂。",
-            "邢佳艾，愿你眼中有星辰，心中有山海，一路繁花相伴。"
-        ];
+    // 原有15句祝福（完整保留）
+    "邢佳艾，新的一岁开心快乐！愿你人生除了自由，还有无怨无悔的所有时光。",
+    "邢佳艾，生日快乐！在这特殊的日子里，祝你鲜活闪亮，永远光芒万丈。",
+    "邢佳艾，生日快乐！愿你卡里有钱，心里有爱，眼里有光！",
+    "邢佳艾，祝你明媚，祝你熠熠生辉。",
+    "邢佳艾，希望你可以一直做自己，少一些烦恼！",
+    "邢佳艾，愿你一直在自己热爱的生活里奔跑！",
+    "邢佳艾，不止生日快乐，往后每一天都要快乐！",
+    "邢佳艾，有你这个朋友很幸运，友情不需要很多东西去验证。",
+    "邢佳艾，未来的路还很长，愿你成为勇敢的人，一直走在开满鲜花的路上。",
+    "邢佳艾，生日快乐！愿你的世界永远充满阳光和欢笑。",
+    "邢佳艾，祝你新的一岁，所有的期待都能如愿以偿。",
+    "邢佳艾，愿你的生活像彩虹一样绚丽多彩。",
+    "邢佳艾，愿你成为自己的太阳，无需凭借谁的光。",
+    "邢佳艾，祝你生日快乐，前程似锦，万事顺遂。",
+    "邢佳艾，愿你眼中有星辰，心中有山海，一路繁花相伴。",
+
+    // 新增40句生活关怀祝福（涵盖吃饭、作息、情绪、健康、日常顺遂等，不局限饮食）
+    "邢佳艾，新的一岁，好好吃饭，按时睡觉，把平凡日子过成热气腾腾的模样。",
+    "邢佳艾，愿你少熬夜，别太累，凡事别钻牛角尖，怎么舒服怎么活。",
+    "邢佳艾，天冷记得添衣，天热记得防暑，好好照顾自己的小身体。",
+    "邢佳艾，愿你三餐有滋味，睡眠不打烊，心里永远有温暖的光。",
+    "邢佳艾，再忙也要歇一歇，别让疲惫占据你的日常，温柔对待自己。",
+    "邢佳艾，愿你多喝水，少生气，烦心事都绕着走，好心情常伴左右。",
+    "邢佳艾，新的一岁，愿你吃好每一顿饭，睡好每一个觉，爱对每一个人。",
+    "邢佳艾，累了就停下来歇歇，难过了就哭一场，不用一直假装坚强。",
+    "邢佳艾，愿你出门有微风，回家有灯光，平淡日子里全是小美好。",
+    "邢佳艾，记得好好吃饭，不是敷衍果腹，而是认真对待生活的温柔。",
+    "邢佳艾，新的一岁，愿你不慌不忙，不卑不亢，好好生活，慢慢发光。",
+    "邢佳艾，别给自己太大压力，尽力就好，你的开心比什么都重要。",
+    "邢佳艾，愿你四季平安，冷暖有知，换季记得添衣，照顾好自己。",
+    "邢佳艾，再忙也别忘了吃早餐，胃暖了，一整天的心情都会变好。",
+    "邢佳艾，愿你烦心事少一点，开心事多一点，每天都有小惊喜。",
+    "邢佳艾，少看手机多休息，眼睛累了就望望远方，别熬坏了自己。",
+    "邢佳艾，新的一岁，愿你有衣暖身，有人暖心，生活简单又安稳。",
+    "邢佳艾，好好吃饭，好好生活，好好爱自己，这是最踏实的幸福。",
+    "邢佳艾，遇到不开心的事就放下，别纠结，日子要向前看才会甜。",
+    "邢佳艾，愿你每天都有好胃口，好睡眠，好心情，万事皆顺意。",
+    "邢佳艾，走路慢一点，做事稳一点，对自己温柔一点，一切都刚刚好。",
+    "邢佳艾，天冷喝杯热饮，天热吃根雪糕，顺着心意生活，自在就好。",
+    "邢佳艾，新的一岁，愿你远离所有不开心，平安健康，岁岁无忧。",
+    "邢佳艾，别硬扛所有事，累了就依靠身边的人，你值得被好好呵护。",
+    "邢佳艾，愿你三餐四季，温柔有趣，不辜负美食，也不辜负自己。",
+    "邢佳艾，早点睡觉，别熬夜刷手机，好好休息，才有精力奔赴美好。",
+    "邢佳艾，新的一岁，愿你平凡日子里，藏着数不尽的温柔和欢喜。",
+    "邢佳艾，照顾好自己的情绪，别让坏心情，消耗你宝贵的时光。",
+    "邢佳艾，愿你出门遇贵人，遇事皆顺意，简单的日子也能闪闪发光。",
+    "邢佳艾，偶尔偷个懒也没关系，不用一直做那个坚强的大人。",
+    "邢佳艾，新的一岁，好好吃饭，好好睡觉，所有美好都如约而至。",
+    "邢佳艾，愿你身体健健康康，心情开开心心，万事顺顺利利。",
+    "邢佳艾，累了就回家歇歇，家永远是你最温暖的避风港。",
+    "邢佳艾，愿你吃遍人间美味，也尝遍人间温柔，生活有滋有味。",
+    "邢佳艾，新的一岁，别胡思乱想，别内耗自己，怎么开心怎么来。",
+    "邢佳艾，记得多笑一笑，笑容会赶走所有的不开心和坏运气。",
+    "邢佳艾，愿你春夏秋冬，平安无恙，朝朝暮暮，喜乐安康。",
+    "邢佳艾，好好对待自己，不辜负时光，不辜负那个努力的自己。",
+    "邢佳艾，新的一岁，愿你身边有陪伴，心中有热爱，生活有盼头。",
+    "邢佳艾，风里雨里，都有自己的伞，好好照顾自己，一切皆安。"
+];
         
         // ====== 全局错误处理 ======
         window.addEventListener('error', function(event) {
             console.error('全局捕获错误:', event.error);
             showError('页面运行出错，请刷新重试。错误: ' + (event.message || '未知错误'));
             return true;
-        });
-        
-        window.addEventListener('unhandledrejection', function(event) {
-            console.error('未处理的Promise错误:', event.reason);
-            showError('异步操作出错: ' + (event.reason?.message || event.reason || '未知'));
         });
         
         function showError(msg) {
@@ -401,17 +411,6 @@
             // 修复iOS 100vh问题
             let vh = window.innerHeight * 0.01;
             document.documentElement.style.setProperty('--vh', `${vh}px`);
-            
-            // 检测设备
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
-            
-            if (isIOS) {
-                console.log('运行环境: iOS' + (isWeChat ? ' + 微信' : ''));
-                // 为iOS添加特定类名以便CSS调整
-                document.body.classList.add('ios-device');
-                if (isWeChat) document.body.classList.add('wechat-browser');
-            }
         }
         
         // ====== 页面初始化 ======
@@ -427,25 +426,6 @@
             window.addEventListener('orientationchange', function() {
                 setTimeout(fixIOSViewport, 100);
             });
-            
-            // 温和的iOS橡皮筋效果控制
-            let startY;
-            document.addEventListener('touchstart', function(e) {
-                startY = e.touches[0].clientY;
-            }, {passive: true});
-            
-            document.addEventListener('touchmove', function(e) {
-                if (currentPage === 'particle' && e.target.tagName === 'CANVAS') {
-                    // 允许粒子页面Canvas交互
-                    return;
-                }
-                
-                const currentY = e.touches[0].clientY;
-                // 如果向上滚动到顶还继续下拉，阻止默认行为（温和版）
-                if (window.scrollY <= 0 && currentY > startY) {
-                    e.preventDefault();
-                }
-            }, {passive: false});
         });
         
         function initEventListeners() {
@@ -482,27 +462,7 @@
                 elements.welcomePage.style.display = 'none';
                 elements.bubblePage.style.display = 'block';
                 createBubbles();
-                
-                // 12秒后自动进入粒子页面
-                setTimeout(transitionToParticlePage, 12000);
             }, 500);
-        }
-        
-        function transitionToParticlePage() {
-            if (currentPage !== 'bubble') return;
-            
-            currentPage = 'particle';
-            elements.bubblePage.style.opacity = '0';
-            
-            // 清理气泡定时器
-            bubbleTimeouts.forEach(timeout => clearTimeout(timeout));
-            bubbleTimeouts = [];
-            
-            setTimeout(() => {
-                elements.bubblePage.style.display = 'none';
-                elements.particlePage.style.display = 'block';
-                initParticleSystem();
-            }, 800);
         }
         
         // ====== 气泡生成 ======
@@ -555,271 +515,9 @@
             });
         }
         
-        // ====== 粒子系统 ======
-        function initParticleSystem() {
-            if (!elements.particleCanvas) {
-                console.error('Canvas元素未找到');
-                return;
-            }
-            
-            const ctx = elements.particleCanvas.getContext('2d');
-            if (!ctx) {
-                console.error('无法获取Canvas上下文');
-                return;
-            }
-            
-            // 高清Canvas适配
-            function setupCanvas() {
-                const dpr = window.devicePixelRatio || 1;
-                const rect = elements.particleCanvas.getBoundingClientRect();
-                
-                elements.particleCanvas.width = rect.width * dpr;
-                elements.particleCanvas.height = rect.height * dpr;
-                
-                ctx.scale(dpr, dpr);
-                elements.particleCanvas.style.width = `${rect.width}px`;
-                elements.particleCanvas.style.height = `${rect.height}px`;
-                
-                return { width: rect.width, height: rect.height };
-            }
-            
-            const { width, height } = setupCanvas();
-            
-            // 粒子类
-            class Particle {
-                constructor(x, y, id) {
-                    this.id = id;
-                    this.x = x;
-                    this.y = y;
-                    this.targetX = x;
-                    this.targetY = y;
-                    this.size = Math.random() * 2 + 1;
-                    this.speed = Math.random() * 0.5 + 0.2;
-                    this.color = this.getColor(id);
-                    this.angle = Math.random() * Math.PI * 2;
-                    this.waveAmplitude = Math.random() * 2;
-                    this.waveSpeed = Math.random() * 0.05 + 0.02;
-                }
-                
-                getColor(id) {
-                    const hue = (id * 0.618033988749895 * 360) % 360;
-                    return `hsl(${hue}, 100%, 65%)`;
-                }
-                
-                setTarget(x, y) {
-                    this.targetX = x;
-                    this.targetY = y;
-                }
-                
-                update() {
-                    this.angle += this.waveSpeed;
-                    const waveX = Math.sin(this.angle) * this.waveAmplitude;
-                    const waveY = Math.cos(this.angle * 0.7) * this.waveAmplitude;
-                    
-                    const dx = (this.targetX + waveX) - this.x;
-                    const dy = (this.targetY + waveY) - this.y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    
-                    if (distance > 0.5) {
-                        this.x += dx * this.speed * 0.1;
-                        this.y += dy * this.speed * 0.1;
-                    }
-                    
-                    this.draw();
-                }
-                
-                draw() {
-                    ctx.beginPath();
-                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                    
-                    const gradient = ctx.createRadialGradient(
-                        this.x, this.y, 0,
-                        this.x, this.y, this.size * 2
-                    );
-                    gradient.addColorStop(0, this.color);
-                    gradient.addColorStop(1, this.color.replace(')', ', 0)').replace('hsl', 'hsla'));
-                    
-                    ctx.fillStyle = gradient;
-                    ctx.fill();
-                }
-            }
-            
-            // 生成点阵文字
-            function generateTextPoints() {
-                const points = [];
-                const centerX = width / 2;
-                const centerY = height / 2;
-                
-                // "邢佳艾" 简单点阵
-                const nameFontSize = Math.min(width / 7, 100);
-                for (let i = 0; i < 3; i++) {
-                    const offsetX = (i - 1) * nameFontSize * 1.5;
-                    for (let j = 0; j < 8; j++) {
-                        for (let k = 0; k < 8; k++) {
-                            if (Math.random() > 0.7) {
-                                points.push({
-                                    x: centerX + offsetX + k * (nameFontSize / 10),
-                                    y: centerY - 30 + j * (nameFontSize / 10)
-                                });
-                            }
-                        }
-                    }
-                }
-                
-                // "happybirthday" 简单点阵
-                const textFontSize = Math.min(width / 14, 40);
-                const text = "happybirthday";
-                for (let i = 0; i < text.length; i++) {
-                    const charX = centerX - (text.length * textFontSize / 4) + i * textFontSize * 0.8;
-                    for (let j = 0; j < 6; j++) {
-                        for (let k = 0; k < 4; k++) {
-                            if (Math.random() > 0.6) {
-                                points.push({
-                                    x: charX + k * (textFontSize / 5),
-                                    y: centerY + 40 + j * (textFontSize / 5)
-                                });
-                            }
-                        }
-                    }
-                }
-                
-                return points;
-            }
-            
-            // 创建粒子
-            const particles = [];
-            const textPoints = generateTextPoints();
-            const particleCount = Math.min(800, textPoints.length * 2);
-            
-            for (let i = 0; i < particleCount; i++) {
-                const point = textPoints[i % textPoints.length];
-                particles.push(new Particle(
-                    Math.random() * width,
-                    Math.random() * height,
-                    i
-                ));
-                
-                // 设置初始目标
-                if (point) {
-                    particles[i].setTarget(point.x, point.y);
-                }
-            }
-            
-            // 动画循环
-            let animationId = null;
-            function animate() {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-                ctx.fillRect(0, 0, width, height);
-                
-                particles.forEach(particle => {
-                    particle.update();
-                });
-                
-                animationId = requestAnimationFrame(animate);
-            }
-            
-            // 鼠标/触摸交互
-            let mouseX = width / 2;
-            let mouseY = height / 2;
-            let isInteracting = false;
-            
-            elements.particleCanvas.addEventListener('mousemove', (e) => {
-                const rect = elements.particleCanvas.getBoundingClientRect();
-                mouseX = e.clientX - rect.left;
-                mouseY = e.clientY - rect.top;
-                isInteracting = true;
-                
-                setTimeout(() => {
-                    isInteracting = false;
-                    particles.forEach((particle, index) => {
-                        const point = textPoints[index % textPoints.length];
-                        if (point) particle.setTarget(point.x, point.y);
-                    });
-                }, 1500);
-            });
-            
-            elements.particleCanvas.addEventListener('touchmove', (e) => {
-                e.preventDefault();
-                const rect = elements.particleCanvas.getBoundingClientRect();
-                const touch = e.touches[0];
-                mouseX = touch.clientX - rect.left;
-                mouseY = touch.clientY - rect.top;
-                isInteracting = true;
-                
-                setTimeout(() => {
-                    isInteracting = false;
-                    particles.forEach((particle, index) => {
-                        const point = textPoints[index % textPoints.length];
-                        if (point) particle.setTarget(point.x, point.y);
-                    });
-                }, 1500);
-            }, { passive: false });
-            
-            // 交互时粒子避让
-            const originalAnimate = animate;
-            particleSystem = {
-                animate: function() {
-                    if (isInteracting) {
-                        particles.forEach(particle => {
-                            const dx = mouseX - particle.x;
-                            const dy = mouseY - particle.y;
-                            const distance = Math.sqrt(dx * dx + dy * dy);
-                            
-                            if (distance < 100) {
-                                const force = 1 - (distance / 100);
-                                particle.setTarget(
-                                    particle.x - dx * force * 0.3,
-                                    particle.y - dy * force * 0.3
-                                );
-                            }
-                        });
-                    }
-                    originalAnimate();
-                },
-                destroy: function() {
-                    if (animationId) {
-                        cancelAnimationFrame(animationId);
-                    }
-                }
-            };
-            
-            // 开始动画
-            particleSystem.animate();
-            
-            // 窗口调整时重置
-            window.addEventListener('resize', () => {
-                setupCanvas();
-                particles.forEach((particle, index) => {
-                    const point = textPoints[index % textPoints.length];
-                    if (point) {
-                        // 重新计算目标位置
-                        const newWidth = elements.particleCanvas.width / (window.devicePixelRatio || 1);
-                        const newHeight = elements.particleCanvas.height / (window.devicePixelRatio || 1);
-                        const scaleX = newWidth / width;
-                        const scaleY = newHeight / height;
-                        
-                        particle.setTarget(point.x * scaleX, point.y * scaleY);
-                    }
-                });
-            });
-        }
-        
         // ====== 资源清理 ======
         window.addEventListener('beforeunload', () => {
-            if (particleSystem) {
-                particleSystem.destroy();
-            }
             bubbleTimeouts.forEach(timeout => clearTimeout(timeout));
-        });
-        
-        // 页面可见性处理
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden && particleSystem) {
-                particleSystem.destroy();
-                particleSystem = null;
-            } else if (!document.hidden && currentPage === 'particle' && !particleSystem) {
-                setTimeout(initParticleSystem, 100);
-            }
         });
     </script>
 </body>
